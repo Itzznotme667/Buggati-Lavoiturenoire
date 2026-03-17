@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bugatti — La Voiture Noire</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#C8A85A;
+  --gold2:#E2C97E;
+  --black:#080808;
+  --dark:#0F0F0F;
+  --dark2:#161616;
+  --mid:#222;
+  --gray:#777;
+  --white:#F2EDE4;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--black);
+  color:var(--white);
+  font-family:'Jost',sans-serif;
+  font-weight:300;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* CURSOR */
+#cur,#cur2{position:fixed;pointer-events:none;z-index:9999;border-radius:50%;transform:translate(-50%,-50%)}
+#cur{width:8px;height:8px;background:var(--gold);transition:width .2s,height .2s}
+#cur2{width:36px;height:36px;border:1px solid rgba(200,168,90,.5);transition:transform .12s ease-out,width .3s,height .3s}
+body.hov #cur{width:24px;height:24px}
+body.hov #cur2{width:60px;height:60px;border-color:var(--gold)}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  padding:1.6rem 4rem;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background .5s;
+}
+nav.scrolled{background:rgba(8,8,8,.92);backdrop-filter:blur(12px)}
+.nav-logo{font-family:'Bebas Neue';font-size:1.8rem;letter-spacing:.25em;color:var(--gold);text-decoration:none}
+.nav-links{display:flex;gap:3rem}
+.nav-links a{
+  font-size:.65rem;letter-spacing:.35em;text-transform:uppercase;
+  color:var(--gray);text-decoration:none;
+  transition:color .3s;position:relative
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-5px;left:0;right:0;
+  height:1px;background:var(--gold);
+  transform:scaleX(0);transition:transform .3s;transform-origin:left
+}
+.nav-links a:hover{color:var(--gold)}
+.nav-links a:hover::after{transform:scaleX(1)}
+
+/* HERO */
+#hero{
+  height:100vh;position:relative;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.hero-img{
+  position:absolute;inset:0;
+  background:url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1800') center/cover no-repeat;
+  transform:scale(1.08);
+  transition:transform 10s ease-out;
+  filter:brightness(.25) saturate(.6);
+}
+/* fallback with a dark overlay to ensure readability regardless of image */
+.hero-img::after{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 60% 50%, rgba(200,168,90,.06) 0%, transparent 65%),
+    linear-gradient(to bottom, transparent 30%, var(--black) 100%);
+}
+#hero:hover .hero-img{transform:scale(1)}
+.hero-particles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.particle{
+  position:absolute;width:1px;height:1px;
+  background:var(--gold);border-radius:50%;
+  animation:float linear infinite;
+  opacity:0;
+}
+@keyframes float{
+  0%{opacity:0;transform:translateY(100vh) translateX(0)}
+  10%{opacity:.6}
+  90%{opacity:.3}
+  100%{opacity:0;transform:translateY(-10vh) translateX(var(--dx))}
+}
+.hero-content{position:relative;z-index:2;text-align:center;padding:2rem}
+.hero-tag{
+  font-size:.6rem;letter-spacing:.6em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:2rem;
+  opacity:0;animation:up .9s .4s forwards;
+}
+.hero-title{
+  font-family:'Bebas Neue';
+  font-size:clamp(5rem,14vw,13rem);
+  line-height:.88;letter-spacing:.03em;
+  color:var(--white);
+  opacity:0;animation:up 1s .7s forwards;
+}
+.hero-title em{
+  display:block;
+  font-style:normal;
+  color:var(--gold);
+  font-size:clamp(2.8rem,7vw,7rem);
+  letter-spacing:.08em;
+}
+.hero-desc{
+  font-family:'Playfair Display';
+  font-style:italic;
+  font-size:clamp(1rem,2.2vw,1.5rem);
+  color:var(--gray);
+  margin-top:2rem;
+  max-width:600px;margin-left:auto;margin-right:auto;
+  opacity:0;animation:up .9s 1s forwards;
+}
+.hero-cta{
+  margin-top:3rem;
+  opacity:0;animation:up .9s 1.3s forwards;
+  display:inline-flex;align-items:center;gap:1rem;
+}
+.btn-primary{
+  font-size:.65rem;letter-spacing:.35em;text-transform:uppercase;
+  padding:.9rem 2.5rem;
+  border:1px solid var(--gold);
+  color:var(--gold);background:transparent;
+  cursor:none;transition:background .3s,color .3s;
+  text-decoration:none;
+}
+.btn-primary:hover{background:var(--gold);color:var(--black)}
+.hero-scroll{
+  position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:0;animation:up .9s 1.6s forwards;
+}
+.hero-scroll span{font-size:.55rem;letter-spacing:.4em;color:var(--gold);text-transform:uppercase}
+.scroll-bar{width:1px;height:55px;background:linear-gradient(var(--gold),transparent);animation:pulse 2s infinite}
+@keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* PRICE MARQUEE STRIP */
+.price-strip{
+  padding:2rem 0;
+  background:var(--gold);
+  overflow:hidden;
+  white-space:nowrap;
+}
+.price-strip-track{
+  display:inline-flex;gap:0;
+  animation:marquee 20s linear infinite;
+}
+.price-strip-item{
+  font-family:'Bebas Neue';
+  font-size:1.1rem;letter-spacing:.25em;
+  color:var(--black);
+  padding:0 3rem;
+}
+.price-strip-dot{color:rgba(0,0,0,.3)}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* SECTION BASE */
+.section{padding:9rem 4rem}
+.section-inner{max-width:1300px;margin:0 auto}
+.section-eyebrow{
+  font-size:.6rem;letter-spacing:.5em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:1.5rem;display:block;
+}
+.section-title{
+  font-family:'Bebas Neue';
+  font-size:clamp(3.5rem,8vw,7rem);
+  line-height:.95;letter-spacing:.03em;
+  margin-bottom:2rem;
+}
+.section-title em{color:var(--gold);font-style:normal}
+.divider{
+  width:60px;height:1px;
+  background:var(--gold);
+  margin-bottom:2.5rem;
+}
+hr.golden{border:none;height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent);margin:0}
+
+/* IMAGE GALLERY SECTION */
+#gallery{padding:7rem 0;background:var(--dark2)}
+.gallery-header{padding:0 4rem;margin-bottom:4rem;text-align:center}
+.gallery-tabs{
+  display:flex;justify-content:center;gap:0;
+  margin-bottom:3rem;border:1px solid #2a2a2a;
+  width:fit-content;margin-left:auto;margin-right:auto;
+}
+.tab-btn{
+  font-size:.6rem;letter-spacing:.35em;text-transform:uppercase;
+  padding:.8rem 2rem;
+  background:transparent;
+  border:none;color:var(--gray);
+  cursor:none;transition:all .3s;
+}
+.tab-btn.active,.tab-btn:hover{background:var(--gold);color:var(--black)}
+
+/* Horizontal scroll gallery */
+.gallery-scroll{
+  display:flex;gap:4px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  padding:0 4rem;
+  scroll-snap-type:x mandatory;
+}
+.gallery-scroll::-webkit-scrollbar{display:none}
+.gallery-item{
+  flex:0 0 auto;
+  scroll-snap-align:start;
+  position:relative;
+  overflow:hidden;
+  cursor:none;
+}
+.gallery-item img{
+  display:block;
+  width:500px;height:360px;
+  object-fit:cover;
+  filter:brightness(.75) saturate(.7);
+  transition:filter .6s,transform .7s;
+}
+.gallery-item:hover img{filter:brightness(1) saturate(1);transform:scale(1.04)}
+.gallery-item-caption{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:1.5rem;
+  background:linear-gradient(transparent,rgba(0,0,0,.85));
+  transform:translateY(100%);
+  transition:transform .4s;
+}
+.gallery-item:hover .gallery-item-caption{transform:translateY(0)}
+.gallery-item-caption h3{
+  font-family:'Playfair Display';
+  font-style:italic;
+  font-size:1.2rem;color:var(--white)
+}
+.gallery-item-caption p{font-size:.75rem;color:var(--gold);letter-spacing:.2em;margin-top:.3rem}
+
+/* SPECS */
+#specs{background:var(--black)}
+.specs-layout{display:grid;grid-template-columns:1fr 1fr;gap:8rem;align-items:start}
+.specs-img{position:relative}
+.specs-img img{
+  width:100%;height:580px;object-fit:cover;
+  filter:brightness(.6) saturate(.5);
+  display:block;
+}
+.specs-img::before{
+  content:'';
+  position:absolute;
+  top:-15px;left:-15px;
+  width:50%;height:50%;
+  border-top:1px solid var(--gold);
+  border-left:1px solid var(--gold);
+  opacity:.4;
+}
+.specs-img::after{
+  content:'';
+  position:absolute;
+  bottom:-15px;right:-15px;
+  width:50%;height:50%;
+  border-bottom:1px solid var(--gold);
+  border-right:1px solid var(--gold);
+  opacity:.4;
+}
+.specs-list{display:flex;flex-direction:column;gap:0}
+.spec-row{
+  padding:1.8rem 0;
+  border-bottom:1px solid #1f1f1f;
+  display:flex;align-items:center;justify-content:space-between;
+  cursor:none;
+  transition:padding .3s;
+  position:relative;overflow:hidden;
+}
+.spec-row::before{
+  content:'';
+  position:absolute;left:0;top:0;bottom:0;
+  width:2px;background:var(--gold);
+  transform:scaleY(0);transition:transform .3s;
+}
+.spec-row:hover{padding:1.8rem 1rem}
+.spec-row:hover::before{transform:scaleY(1)}
+.spec-name{font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gray)}
+.spec-val{font-family:'Bebas Neue';font-size:2.2rem;color:var(--gold);letter-spacing:.05em}
+.spec-val small{font-family:'Jost';font-size:.7rem;color:var(--gray);letter-spacing:.2em;margin-left:.3rem;font-weight:300}
+
+/* RPM SECTION */
+#rpm-section{
+  padding:8rem 4rem;
+  background:var(--dark2);
+  text-align:center;
+}
+.rpm-wrap{max-width:500px;margin:3rem auto 0}
+canvas#rpmCanvas{display:block;margin:0 auto}
+.rpm-readout{
+  font-family:'Bebas Neue';font-size:4rem;color:var(--white);
+  letter-spacing:.05em;margin-top:1rem;line-height:1;
+}
+.rpm-readout span{font-size:1rem;color:var(--gold);letter-spacing:.3em;font-family:'Jost';font-weight:300}
+#rpmSlider{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:2px;
+  background:linear-gradient(to right,var(--gold) var(--p,0%),#2a2a2a var(--p,0%));
+  outline:none;margin:2rem 0 1rem;cursor:none;
+}
+#rpmSlider::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:22px;height:22px;
+  border-radius:50%;
+  background:var(--gold);
+  cursor:none;
+  box-shadow:0 0 20px rgba(200,168,90,.5);
+}
+.rpm-label-text{font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gray)}
+
+/* HISTOIRE */
+#histoire{background:var(--black)}
+.histoire-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:7rem;align-items:center}
+.histoire-text p{
+  font-family:'Playfair Display';
+  font-size:1.05rem;line-height:1.9;color:#999;
+  margin-bottom:1.2rem;
+}
+.histoire-text p strong{color:var(--gold);font-weight:400}
+.histoire-img-stack{position:relative;height:650px}
+.histoire-img-stack img{
+  position:absolute;
+  object-fit:cover;
+  display:block;
+}
+.himg1{width:78%;height:430px;top:0;right:0;filter:brightness(.7) saturate(.6)}
+.himg2{width:55%;height:280px;bottom:0;left:0;filter:brightness(.6) saturate(.5);border:3px solid var(--dark2)}
+
+/* PRICE REVEAL */
+#price{
+  padding:10rem 4rem;
+  text-align:center;
+  position:relative;overflow:hidden;
+}
+#price::before{
+  content:'';
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(200,168,90,.04) 0%, transparent 70%);
+  animation:glow 4s ease-in-out infinite alternate;
+}
+@keyframes glow{from{opacity:.5}to{opacity:1}}
+.price-big{
+  font-family:'Bebas Neue';
+  font-size:clamp(4rem,16vw,15rem);
+  line-height:.85;
+  letter-spacing:.02em;
+  color:transparent;
+  -webkit-text-stroke:1px var(--gold);
+  opacity:0;
+  transform:scale(.8);
+  transition:opacity 1.2s,transform 1.2s;
+}
+.price-big.visible{opacity:1;transform:scale(1)}
+.price-big strong{
+  display:block;
+  -webkit-text-stroke:none;
+  color:var(--gold);
+  font-size:clamp(5rem,18vw,17rem);
+}
+.price-note{
+  font-family:'Playfair Display';
+  font-style:italic;
+  font-size:1.2rem;color:var(--gray);
+  margin-top:1.5rem;
+}
+
+/* LIGHTBOX */
+#lightbox{
+  display:none;
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.96);
+  align-items:center;justify-content:center;
+  cursor:none;
+}
+#lightbox.open{display:flex}
+#lightbox img{
+  max-width:90vw;max-height:85vh;
+  object-fit:contain;
+  display:block;
+  animation:zoomIn .4s ease;
+}
+@keyframes zoomIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+#lb-close{
+  position:absolute;top:2rem;right:3rem;
+  font-family:'Bebas Neue';font-size:2rem;
+  color:var(--gold);cursor:none;
+  background:none;border:none;
+}
+#lb-caption{
+  position:absolute;bottom:2rem;left:0;right:0;
+  text-align:center;
+  font-family:'Playfair Display';font-style:italic;
+  font-size:1rem;color:var(--gray);
+}
+
+/* FOOTER */
+footer{
+  padding:4rem;
+  border-top:1px solid #1a1a1a;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;
+}
+.footer-logo{font-family:'Bebas Neue';font-size:2rem;letter-spacing:.3em;color:var(--gold)}
+.footer-text{font-size:.65rem;letter-spacing:.2em;color:var(--gray);text-transform:uppercase}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s}
+.reveal.shown{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .specs-layout,.histoire-grid{grid-template-columns:1fr;gap:3rem}
+  nav{padding:1.2rem 2rem}
+  .nav-links{gap:1.5rem}
+  .section{padding:6rem 2rem}
+  .histoire-img-stack{height:320px}
+  .himg1{width:90%;height:240px}
+  .himg2{width:65%;height:180px}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">BUGATTI</a>
+  <div class="nav-links">
+    <a href="#gallery">Galerie</a>
+    <a href="#specs">Specs</a>
+    <a href="#rpm-section">Moteur</a>
+    <a href="#histoire">Histoire</a>
+    <a href="#price">Prix</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-img" id="heroImg"></div>
+  <div class="hero-particles" id="particles"></div>
+  <div class="hero-content">
+    <p class="hero-tag">Bugatti &mdash; Chef-d'œuvre unique &mdash; 2019</p>
+    <h1 class="hero-title">
+      LA<br>
+      <em>VOITURE</em>
+      NOIRE
+    </h1>
+    <p class="hero-desc">L'hypercar la plus chère jamais construite. Une seule unité. Une obsession absolue de perfection.</p>
+    <div class="hero-cta">
+      <a href="#gallery" class="btn-primary">Découvrir</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Défiler</span>
+    <div class="scroll-bar"></div>
+  </div>
+</section>
+
+<!-- PRICE STRIP -->
+<div class="price-strip">
+  <div class="price-strip-track" id="priceTrack"></div>
+</div>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="gallery-header reveal">
+    <span class="section-eyebrow">Galerie exclusive</span>
+    <h2 class="section-title">L'ART <em>EN MOUVEMENT</em></h2>
+    <div class="divider" style="margin:0 auto 1.5rem"></div>
+    <p style="font-family:'Playfair Display';font-style:italic;color:var(--gray);font-size:1.05rem;max-width:550px;margin:0 auto">Chaque angle révèle une sculpture aérodynamique inégalée.</p>
+  </div>
+  <div class="gallery-tabs">
+    <button class="tab-btn active" onclick="filterGallery('all',this)">Tout</button>
+    <button class="tab-btn" onclick="filterGallery('exterieur',this)">Extérieur</button>
+    <button class="tab-btn" onclick="filterGallery('interieur',this)">Intérieur</button>
+    <button class="tab-btn" onclick="filterGallery('moteur',this)">Moteur</button>
+  </div>
+  <div class="gallery-scroll" id="galleryScroll">
+    <!-- Items injected by JS -->
+  </div>
+</section>
+
+<hr class="golden">
+
+<!-- SPECS -->
+<section id="specs" class="section">
+  <div class="section-inner">
+    <div class="specs-layout">
+      <div class="specs-img reveal">
+        <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900" alt="Bugatti La Voiture Noire" id="specsImg">
+      </div>
+      <div class="reveal" style="transition-delay:.2s">
+        <span class="section-eyebrow">Fiche technique</span>
+        <h2 class="section-title">CHIFFRES <em>ABSOLUS</em></h2>
+        <div class="divider"></div>
+        <div class="specs-list" id="specsList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="golden">
+
+<!-- RPM SECTION -->
+<section id="rpm-section">
+  <div class="reveal">
+    <span class="section-eyebrow">Simulation moteur</span>
+    <h2 class="section-title">LE <em>W16</em> EN ACTION</h2>
+    <div class="divider" style="margin:0 auto 1rem"></div>
+    <p style="font-family:'Playfair Display';font-style:italic;color:var(--gray);font-size:1.05rem">8 litres. 16 cylindres. 4 turbocompresseurs. 1 600 chevaux.</p>
+  </div>
+  <div class="rpm-wrap">
+    <canvas id="rpmCanvas" width="320" height="320"></canvas>
+    <div class="rpm-readout" id="rpmReadout">0 <span>RPM</span></div>
+    <input type="range" id="rpmSlider" min="0" max="6700" value="0" step="10">
+    <div class="rpm-label-text" id="rpmDesc">Glissez pour accélérer le moteur</div>
+  </div>
+</section>
+
+<!-- HISTOIRE -->
+<section id="histoire" class="section">
+  <div class="section-inner">
+    <div class="histoire-grid">
+      <div class="reveal">
+        <span class="section-eyebrow">Héritage & Légende</span>
+        <h2 class="section-title">UNE <em>SEULE</em></h2>
+        <div class="divider"></div>
+        <div class="histoire-text">
+          <p>Dévoilée au Salon de Genève en <strong>mars 2019</strong>, La Voiture Noire est le tribut ultime de Bugatti à son histoire et à sa fondatrice vision d'excellence absolue.</p>
+          <p>Son nom rend hommage à la légendaire <strong>Type 57 SC Atlantic</strong> — la "voiture noire" perdue d'Ettore Bugatti, disparue en 1943 et jamais retrouvée, valant aujourd'hui plus de <strong>100 millions de dollars</strong>.</p>
+          <p>Construite sur la base de la <strong>Chiron</strong>, cette pièce unique possède une carrosserie entièrement redessinée en fibre de carbone, six sorties d'échappement et une signature lumineuse exclusive. Elle n'appartient qu'à <strong>un seul propriétaire</strong> dans le monde entier.</p>
+          <p>Son prix de vente record : <strong>11 millions d'euros</strong> hors taxes — la voiture neuve la plus chère jamais produite.</p>
+        </div>
+      </div>
+      <div class="histoire-img-stack reveal" style="transition-delay:.25s">
+        <img class="himg1" src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=900" alt="La Voiture Noire avant" id="histImg1">
+        <img class="himg2" src="https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600" alt="Détail" id="histImg2">
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="golden">
+
+<!-- PRICE REVEAL -->
+<section id="price" class="section">
+  <div class="section-inner" style="text-align:center">
+    <span class="section-eyebrow reveal">Prix de vente officiel</span>
+    <div class="price-big" id="priceBig">
+      LA PLUS CHÈRE
+      <strong>11M€</strong>
+    </div>
+    <p class="price-note reveal" style="transition-delay:.3s">Hors taxes &mdash; Voiture neuve la plus onéreuse jamais vendue &mdash; Une seule unité dans le monde</p>
+    <div class="reveal" style="margin-top:4rem;transition-delay:.5s">
+      <div style="display:inline-grid;grid-template-columns:repeat(3,1fr);gap:3rem;text-align:center">
+        <div>
+          <div style="font-family:'Bebas Neue';font-size:3.5rem;color:var(--gold)">1</div>
+          <div style="font-size:.6rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gray);margin-top:.3rem">Exemplaire unique</div>
+        </div>
+        <div>
+          <div style="font-family:'Bebas Neue';font-size:3.5rem;color:var(--gold)">6</div>
+          <div style="font-size:.6rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gray);margin-top:.3rem">Sorties d'échappement</div>
+        </div>
+        <div>
+          <div style="font-family:'Bebas Neue';font-size:3.5rem;color:var(--gold)">∞</div>
+          <div style="font-size:.6rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gray);margin-top:.3rem">Exclusivité</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">BUGATTI</div>
+  <div class="footer-text">La Voiture Noire &mdash; 2019 &mdash; Molsheim, Alsace</div>
+  <div class="footer-text" style="color:#3a3a3a">Site créé à des fins éducatives</div>
+</footer>
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+  <button id="lb-close" onclick="closeLB()">✕</button>
+  <img id="lb-img" src="" alt="">
+  <div id="lb-caption"></div>
+</div>
+
+<script>
+// ─── CURSOR ───────────────────────────────────────
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let mx=0,my=0,cx=0,cy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function loop(){cx+=(mx-cx)*.15;cy+=(my-cy)*.15;cur2.style.left=cx+'px';cur2.style.top=cy+'px';requestAnimationFrame(loop)})();
+document.querySelectorAll('a,button,input,.gallery-item,.spec-row').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+});
+
+// ─── NAV SCROLL ───────────────────────────────────
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',scrollY>50);
+});
+
+// ─── PARTICLES ────────────────────────────────────
+(function(){
+  const p=document.getElementById('particles');
+  for(let i=0;i<40;i++){
+    const d=document.createElement('div');
+    d.className='particle';
+    const left=Math.random()*100;
+    const dur=8+Math.random()*14;
+    const delay=Math.random()*10;
+    const dx=(Math.random()-0.5)*300+'px';
+    d.style.cssText=`left:${left}%;bottom:0;width:${Math.random()*2+1}px;height:${Math.random()*2+1}px;animation-duration:${dur}s;animation-delay:${delay}s;--dx:${dx}`;
+    p.appendChild(d);
+  }
+})();
+
+// ─── PRICE STRIP ──────────────────────────────────
+(function(){
+  const t=document.getElementById('priceTrack');
+  const items=['LA VOITURE NOIRE','11 000 000 €','W16 8.0L','1600 CH','420 KM/H','UNIQUE AU MONDE'];
+  let html='';
+  for(let r=0;r<6;r++){
+    items.forEach(item=>{
+      html+=`<div class="price-strip-item">${item} <span class="price-strip-dot">◆</span></div>`;
+    });
+  }
+  t.innerHTML=html;
+})();
+
+// ─── GALLERY DATA & RENDER ────────────────────────
+const galleryData=[
+  {src:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800',cat:'exterieur',title:'Profil ailé',sub:'Vue latérale'},
+  {src:'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=800',cat:'exterieur',title:'Avant sculpté',sub:'Carrosserie fibre de carbone'},
+  {src:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800',cat:'exterieur',title:'Arrière organique',sub:'6 sorties d\'échappement'},
+  {src:'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=800',cat:'exterieur',title:'Nuit absolue',sub:'Noir profond mat'},
+  {src:'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800',cat:'interieur',title:'Cockpit exclusif',sub:'Cuir et carbone'},
+  {src:'https://images.unsplash.com/photo-1493238792000-8113da705763?w=800',cat:'interieur',title:'Tableau de bord',sub:'Sur mesure total'},
+  {src:'https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=800',cat:'moteur',title:'W16 8.0 litres',sub:'1 600 chevaux'},
+  {src:'https://images.unsplash.com/photo-1580274455191-1c62238fa333?w=800',cat:'moteur',title:'4 turbos',sub:'Puissance brute absolue'},
+];
+
+function renderGallery(filter){
+  const sc=document.getElementById('galleryScroll');
+  const data=filter==='all'?galleryData:galleryData.filter(d=>d.cat===filter);
+  sc.innerHTML='';
+  data.forEach(d=>{
+    const div=document.createElement('div');
+    div.className='gallery-item';
+    div.innerHTML=`
+      <img src="${d.src}" alt="${d.title}" loading="lazy">
+      <div class="gallery-item-caption">
+        <h3>${d.title}</h3>
+        <p>${d.sub}</p>
+      </div>`;
+    div.addEventListener('click',()=>openLB(d.src,d.title+' — '+d.sub));
+    sc.appendChild(div);
+  });
+}
+renderGallery('all');
+
+function filterGallery(cat,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGallery(cat);
+}
+
+// ─── SPECS ────────────────────────────────────────
+const specs=[
+  {name:'Puissance',val:'1 600',unit:'ch'},
+  {name:'Couple',val:'1 600',unit:'Nm'},
+  {name:'0 → 100 km/h',val:'2.4',unit:'sec'},
+  {name:'Vitesse max',val:'420',unit:'km/h'},
+  {name:'Cylindrée',val:'7 993',unit:'cm³'},
+  {name:'Cylindres',val:'16',unit:'W16'},
+  {name:'Turbocompresseurs',val:'4',unit:'turbos'},
+  {name:'Poids',val:'1 945',unit:'kg'},
+];
+const sl=document.getElementById('specsList');
+specs.forEach(s=>{
+  const row=document.createElement('div');
+  row.className='spec-row';
+  row.innerHTML=`<div class="spec-name">${s.name}</div><div class="spec-val">${s.val}<small>${s.unit}</small></div>`;
+  sl.appendChild(row);
+});
+
+// ─── RPM CANVAS ───────────────────────────────────
+const canvas=document.getElementById('rpmCanvas');
+const ctx=canvas.getContext('2d');
+const slider=document.getElementById('rpmSlider');
+const rpmReadout=document.getElementById('rpmReadout');
+const rpmDesc=document.getElementById('rpmDesc');
+const W=320,cx2=W/2,cy2=W/2,R=130;
+
+const descriptions=[
+  [0,500,'Moteur au ralenti — 850 RPM minimum'],
+  [500,2000,'Régime bas — couple maximal disponible'],
+  [2000,3500,'Zone de croisière — efficacité optimale'],
+  [3500,5000,'Zone sportive — accélération puissante'],
+  [5000,6200,'Zone haute performance — montée en puissance'],
+  [6200,6700,'Régime rouge — 1 600 chevaux déchaînés !'],
+];
+
+function drawRPM(rpm){
+  ctx.clearRect(0,0,W,W);
+  const maxRPM=6700;
+  const angle=-Math.PI*.75+((rpm/maxRPM)*Math.PI*1.5);
+  const frac=rpm/maxRPM;
+
+  // Background arc
+  ctx.beginPath();
+  ctx.arc(cx2,cy2,R,-Math.PI*.75,Math.PI*.75);
+  ctx.strokeStyle='#1a1a1a';ctx.lineWidth=18;ctx.lineCap='round';ctx.stroke();
+
+  // Colored arc
+  if(rpm>0){
+    const grd=ctx.createLinearGradient(cx2-R,cy2,cx2+R,cy2);
+    grd.addColorStop(0,'#C8A85A');
+    grd.addColorStop(.5,'#E2C97E');
+    grd.addColorStop(1,frac>.88?'#ff4444':'#C8A85A');
+    ctx.beginPath();
+    ctx.arc(cx2,cy2,R,-Math.PI*.75,angle);
+    ctx.strokeStyle=grd;ctx.lineWidth=18;ctx.lineCap='round';ctx.stroke();
+  }
+
+  // Tick marks
+  for(let i=0;i<=67;i++){
+    const a=-Math.PI*.75+(i/67)*Math.PI*1.5;
+    const isMain=i%10===0;
+    const r1=isMain?R-26:R-18;
+    const r2=R-36;
+    const x1=cx2+r1*Math.cos(a),y1=cy2+r1*Math.sin(a);
+    const x2=cx2+r2*Math.cos(a),y2=cy2+r2*Math.sin(a);
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
+    ctx.strokeStyle=i/67<=frac?'rgba(200,168,90,.8)':'rgba(255,255,255,.12)';
+    ctx.lineWidth=isMain?2:1;ctx.stroke();
+  }
+
+  // Needle
+  const nx=cx2+(R-30)*Math.cos(angle);
+  const ny=cy2+(R-30)*Math.sin(angle);
+  ctx.beginPath();ctx.moveTo(cx2,cy2);ctx.lineTo(nx,ny);
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.lineCap='round';ctx.stroke();
+
+  // Center dot
+  ctx.beginPath();ctx.arc(cx2,cy2,8,0,Math.PI*2);
+  ctx.fillStyle='#C8A85A';ctx.fill();
+  ctx.beginPath();ctx.arc(cx2,cy2,4,0,Math.PI*2);
+  ctx.fillStyle='#fff';ctx.fill();
+
+  // Labels
+  [0,1,2,3,4,5,6,7].forEach((v,i)=>{
+    if(i>7)return;
+    const a2=-Math.PI*.75+(i/7)*Math.PI*1.5;
+    const lx=cx2+(R-56)*Math.cos(a2);
+    const ly=cy2+(R-56)*Math.sin(a2);
+    ctx.font='bold 11px Jost,sans-serif';
+    ctx.fillStyle=i*1000<=rpm?'#C8A85A':'rgba(255,255,255,.4)';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(i,lx,ly);
+  });
+
+  // Warning zone
+  if(frac>.9){
+    ctx.font='bold 11px Jost,sans-serif';
+    ctx.fillStyle='rgba(255,68,68,.8)';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('⚠ ZONE ROUGE',cx2,cy2+R*.45);
+  }
+}
+
+slider.addEventListener('input',function(){
+  const rpm=+this.value;
+  const pct=(rpm/6700)*100;
+  this.style.setProperty('--p',pct+'%');
+  rpmReadout.innerHTML=rpm.toLocaleString()+' <span>RPM</span>';
+  drawRPM(rpm);
+  const desc=descriptions.find(d=>rpm>=d[0]&&rpm<d[1]);
+  if(desc)rpmDesc.textContent=desc[2];
+});
+drawRPM(0);
+
+// ─── LIGHTBOX ─────────────────────────────────────
+function openLB(src,cap){
+  document.getElementById('lb-img').src=src;
+  document.getElementById('lb-caption').textContent=cap;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLB(){document.getElementById('lightbox').classList.remove('open')}
+document.getElementById('lightbox').addEventListener('click',function(e){
+  if(e.target===this)closeLB();
+});
+
+// ─── SCROLL REVEAL ────────────────────────────────
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('shown')});
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// ─── PRICE BIG REVEAL ─────────────────────────────
+const priceObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:.3});
+priceObs.observe(document.getElementById('priceBig'));
+
+// ─── HERO PARALLAX ────────────────────────────────
+window.addEventListener('scroll',()=>{
+  const y=scrollY;
+  document.querySelector('.hero-img').style.transform=`scale(1.05) translateY(${y*.2}px)`;
+});
+
+// ─── SPECS IMG swap on hover ──────────────────────
+const specRows=document.querySelectorAll('.spec-row');
+const specImgs=[
+  'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=900',
+  'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900',
+  'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900',
+  'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=900',
+  'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=900',
+  'https://images.unsplash.com/photo-1493238792000-8113da705763?w=900',
+  'https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=900',
+  'https://images.unsplash.com/photo-1580274455191-1c62238fa333?w=900',
+];
+const si=document.getElementById('specsImg');
+specRows.forEach((row,i)=>{
+  row.addEventListener('mouseenter',()=>{
+    si.style.opacity=0;
+    setTimeout(()=>{si.src=specImgs[i];si.style.opacity=1},200);
+  });
+});
+si.style.transition='opacity .3s';
+</script>
+</body>
+</html>
